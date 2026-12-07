@@ -61,7 +61,7 @@ if (!mainSource.includes('initGestures') && !mainSource.includes('./gestures.js'
     pass('展示版不初始化摄像头或手势识别');
 } else fail('展示版仍然引用手势识别');
 
-if (!html.includes('replay-btn') || !html.includes('snow-btn') || !html.includes('source-btn')) {
+if (!html.includes('replay-btn') || !html.includes('snow-btn') || !html.includes('下载源码') || !html.includes('archive/refs/heads/main.zip')) {
     fail('展示页缺少 Replay / Snow+ / 下载源码控件');
 } else pass('展示页包含 Replay、Snow+ 与下载源码控件');
 
