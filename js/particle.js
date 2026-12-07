@@ -56,6 +56,11 @@ export class Particle {
         );
 
         this.calculatePositions();
+
+        // Opening: particles begin as a glowing ground-level nebula and gather into the tree.
+        const startAngle = Math.random() * Math.PI * 2;
+        const startRadius = 2.5 + Math.random() * 7.5;
+        this.mesh.position.set(Math.cos(startAngle) * startRadius, -11.2 + (Math.random() - 0.5) * 0.55, Math.sin(startAngle) * startRadius);
     }
 
     calculatePositions() {
