@@ -139,7 +139,7 @@ function createGifts() {
         [-2.2, -12.35, 2.0, 1.0, 0xe6edf2],
         [0.3, -12.2, 1.3, 1.35, 0x173c60],
         [2.8, -12.15, 1.1, 1.1, 0xe8e5df],
-        [4.1, -12.25, 2.2, 0x142e4b],
+        [4.1, -12.25, 2.2, 0.95, 0x142e4b],
     ];
     for (const [x, y, z, size, color] of gifts) {
         const box = new THREE.Mesh(
