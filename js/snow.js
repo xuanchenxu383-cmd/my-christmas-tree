@@ -18,6 +18,15 @@ let snowSystem = null;
  */
 let fallSpeeds = null;
 let swayAmounts = null;
+let snowBoost = 1;
+
+export function setSnowBoost(enabled) {
+    snowBoost = enabled ? 1.9 : 1;
+    if (snowSystem) {
+        snowSystem.material.opacity = enabled ? 0.95 : 0.8;
+        snowSystem.material.size = enabled ? 0.58 : 0.4;
+    }
+}
 let snowBoost = true;
 
 export function createSnow() {
