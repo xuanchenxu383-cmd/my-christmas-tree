@@ -60,24 +60,19 @@ function setupEnvironment() {
 function setupLights() {
     scene.add(new THREE.AmbientLight(0xffffff, 0.6));
 
-    const innerLight = new THREE.PointLight(0xffaa00, 2, 20);
+    const innerLight = new THREE.PointLight(0xff78c8, 2.8, 24);
     innerLight.position.set(0, 5, 0);
     mainGroup.add(innerLight);
 
-    const spotGold = new THREE.SpotLight(0xffcc66, 1200);
-    spotGold.position.set(30, 40, 40);
-    spotGold.angle = 0.5;
-    spotGold.penumbra = 0.5;
-    scene.add(spotGold);
+    const pinkKey = new THREE.SpotLight(0xff8bd1, 950);
+    pinkKey.position.set(30, 40, 40);
+    pinkKey.angle = 0.5;
+    pinkKey.penumbra = 0.7;
+    scene.add(pinkKey);
 
-    // 蓝色背光，营造月光感
-    const spotBlue = new THREE.SpotLight(0x6688ff, 800);
-    spotBlue.position.set(-30, 20, -30);
-    scene.add(spotBlue);
-
-    const fill = new THREE.DirectionalLight(0xffeebb, 0.8);
-    fill.position.set(0, 0, 50);
-    scene.add(fill);
+    const roseFill = new THREE.DirectionalLight(0xffc4e8, 0.65);
+    roseFill.position.set(0, 0, 50);
+    scene.add(roseFill);
 }
 
 /**
