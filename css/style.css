@@ -456,3 +456,145 @@ input[type='file'] {
         font-size: 9px;
     }
 }
+
+
+/* ============ 冰雪圣诞视觉主题 ============ */
+body {
+    background: radial-gradient(ellipse at 50% 72%, #17324b 0%, #0a1b30 44%, #030a17 100%);
+}
+
+h1 {
+    position: absolute;
+    top: auto;
+    bottom: 112px;
+    left: 0;
+    width: 100%;
+    font-family: 'Great Vibes', 'Times New Roman', cursive;
+    font-size: clamp(54px, 9vw, 92px);
+    font-weight: 400;
+    font-style: italic;
+    letter-spacing: 1px;
+    line-height: 1;
+    color: #f5f7fb;
+    background: none;
+    -webkit-text-fill-color: #f5f7fb;
+    text-shadow: 0 0 18px rgba(177, 218, 255, 0.62), 0 0 42px rgba(180, 215, 255, 0.3);
+    opacity: 0.98;
+    z-index: 12;
+}
+
+h1::after {
+    content: '圣 诞 快 乐  ·  2 0 2 6';
+    display: block;
+    margin-top: 10px;
+    font-family: 'Cinzel', 'Times New Roman', serif;
+    font-size: 11px;
+    font-style: normal;
+    letter-spacing: 5px;
+    color: rgba(218, 231, 245, 0.72);
+    -webkit-text-fill-color: rgba(218, 231, 245, 0.72);
+    text-shadow: 0 0 12px rgba(170, 208, 255, 0.3);
+}
+
+.controls-wrapper {
+    top: 18px;
+    right: 18px;
+    bottom: auto;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.upload-btn {
+    border: 1px solid rgba(177, 211, 246, 0.42);
+    border-radius: 24px;
+    background: rgba(6, 18, 36, 0.72);
+    color: #e4edf8;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.22);
+    backdrop-filter: blur(10px);
+    text-transform: none;
+    letter-spacing: 1px;
+    font-size: 11px;
+}
+
+.upload-btn:hover,
+.upload-btn:focus-within {
+    background: rgba(177, 211, 246, 0.2);
+    color: #fff;
+    border-color: rgba(220, 236, 255, 0.8);
+    box-shadow: 0 0 18px rgba(154, 204, 255, 0.24);
+}
+
+.hint-text {
+    color: rgba(215, 231, 249, 0.62);
+}
+
+#webcam-wrapper {
+    border-color: rgba(188, 218, 248, 0.48);
+    border-radius: 12px;
+    box-shadow: 0 0 22px rgba(137, 190, 239, 0.18);
+}
+
+#status-info {
+    color: rgba(231, 242, 255, 0.92);
+    background: rgba(4, 14, 28, 0.58);
+}
+
+@media (max-width: 720px) {
+    h1 {
+        bottom: 142px;
+        font-size: clamp(48px, 13vw, 70px);
+        letter-spacing: 0;
+    }
+
+    h1::after {
+        margin-top: 7px;
+        font-size: 9px;
+        letter-spacing: 3px;
+    }
+
+    .controls-wrapper {
+        top: 12px;
+        right: 10px;
+        bottom: auto;
+        left: auto;
+        width: min(62%, 310px);
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        backdrop-filter: none;
+        align-items: flex-end;
+        gap: 5px;
+    }
+
+    .btn-group {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 5px;
+    }
+
+    .upload-btn {
+        min-height: 34px;
+        min-width: 0;
+        padding: 7px 11px;
+        font-size: 10px;
+        letter-spacing: 0.5px;
+        border-radius: 18px;
+    }
+
+    .hint-text {
+        display: none;
+    }
+
+    #webcam-wrapper {
+        top: 12px;
+        left: 10px;
+        width: 104px;
+        height: 78px;
+    }
+}
+
+@media (max-height: 760px) and (max-width: 720px) {
+    h1 { bottom: 118px; }
+}
