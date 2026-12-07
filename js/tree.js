@@ -89,7 +89,7 @@ export function createDust(){
 }
 export function updateStar(){
     const t=clock.elapsedTime;
-    if(introOrb&&introCurve){const p=THREE.MathUtils.clamp(t/1.85,0,1);introOrb.position.copy(introCurve.getPointAt(p));introOrb.visible=t<1.9;introTrail.visible=t<2.05;introTrail.material.opacity=Math.max(0,.62*(1-Math.max(0,t-1.3)/.75));}
+    if(introOrb&&introCurve){const p=THREE.MathUtils.clamp(t/1.85,0,1);introOrb.position.copy(introCurve.getPointAt(p));introOrb.visible=t<1.9;introTrail.visible=t<2.05;introTrail.geometry.setDrawRange(0,Math.floor(introTrail.geometry.index.count*p));introTrail.material.opacity=Math.max(0,.62*(1-Math.max(0,t-1.3)/.75));}
     if(nebulaCloud){nebulaCloud.visible=t>1.65&&t<4;nebulaCloud.material.opacity=t<3.2?THREE.MathUtils.clamp((t-1.65)/.45,0,.72):THREE.MathUtils.clamp(.72*(4-t)/.8,0,.72);}
     if(ribbonGroup)ribbonGroup.visible=t>5.15;
     if(heart){heart.visible=t>7.75;heart.lookAt(camera.position);heart.scale.setScalar(.62+.035*Math.sin(t*2.2));}
