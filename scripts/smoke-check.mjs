@@ -48,11 +48,13 @@ for (const name of jsFiles) {
     }
 }
 
-const ui = fs.readFileSync(path.join(jsDir, 'ui.js'), 'utf8');
-for (const match of ui.matchAll(/getElementById\(['"]([^'"]+)['"]\)/g)) {
-    if (!html.includes('id="' + match[1] + '"')) fail('index.html 缺少 UI 元素：' + match[1]);
+const main = fs.readFileSync(path.join(jsDir, 'main.js'), 'utf8');
+for (const id of ['canvas-container', 'replay-btn', 'snow-btn']) {
+    if (!html.includes('id="' + id + '"')) fail('展示页面缺少元素：' + id);
 }
-pass('UI 代码引用的 HTML 元素均存在');
+if (main.includes("from './gestures.js'") || main.includes("initGestures(")) {
+    fail('无手势展示模式不应加载摄像头或手势识别');
+} else pass('展示页面控件存在，且未启用摄像头/手势识别');
 
 const mainSource = fs.readFileSync(path.join(jsDir, 'main.js'), 'utf8');
 if (!mainSource.includes('initGestures') && !mainSource.includes('./gestures.js')) {
