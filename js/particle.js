@@ -73,14 +73,21 @@ export class Particle {
         }
 
         const h = CONFIG.particles.treeHeight;
-        let t = Math.pow(Math.random(), 0.8);
+        // A soft, layered fir silhouette: particles gather into irregular fluffy tiers.
+        const t = Math.pow(Math.random(), 0.86);
         const y = t * h - h / 2;
-
-        const rMax = Math.max(CONFIG.particles.treeRadius * (1.0 - t), 0.5);
-        const angle = t * 50 * Math.PI + Math.random() * Math.PI;
-        const r = rMax * (0.8 + Math.random() * 0.4);
-
-        this.posTree.set(Math.cos(angle) * r, y, Math.sin(angle) * r);
+        const taper = Math.pow(1 - t, 0.92);
+        const tier = Math.floor(t * 8);
+        const tierPulse = 0.88 + 0.12 * Math.cos(tier * Math.PI * 2 + 0.4);
+        const rMax = Math.max(CONFIG.particles.treeRadius * taper * tierPulse, 0.12);
+        const angle = Math.random() * Math.PI * 2 + t * 19;
+        const r = rMax * Math.sqrt(0.12 + Math.random() * 0.88);
+        const edgeNoise = (Math.random() - 0.5) * 0.75;
+        this.posTree.set(
+            Math.cos(angle) * r,
+            y + edgeNoise * (0.25 + taper * 0.45),
+            Math.sin(angle) * r
+        );
     }
 
     /** 在一个球壳里均匀取点，作为散开时的位置。 */
@@ -140,7 +147,7 @@ export class Particle {
     targetScale(mode, isFocused) {
         if (this.isDust) {
             // 金尘只在散开时出现，聚成树时缩到 0 藏起来
-            if (mode === 'TREE') return 0;
+            if (mode === 'TREE') return this.baseScale * (0.52 + 0.18 * Math.sin(clock.elapsedTime * 2.2 + this.mesh.id));
             return this.baseScale * (0.8 + 0.4 * Math.sin(clock.elapsedTime * 4 + this.mesh.id));
         }
         if (mode === 'SCATTER' && this.type === 'PHOTO') return this.baseScale * 2.5;
