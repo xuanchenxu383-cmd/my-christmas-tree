@@ -27,7 +27,7 @@ export function setSnowBoost(enabled) {
         snowSystem.material.size = enabled ? 0.58 : 0.4;
     }
 }
-let snowBoost = true;
+
 
 export function createSnow() {
     const count = CONFIG.particles.snowCount;
@@ -86,7 +86,7 @@ export function updateSnow(dt) {
 
 /** Snow+ 按钮：在轻雪与增强降雪之间切换。 */
 export function toggleSnowIntensity() {
-    snowBoost = !snowBoost;
-    if (snowSystem) snowSystem.material.opacity = snowBoost ? 0.82 : 0.42;
-    return snowBoost;
+    const enabled = snowBoost <= 1;
+    setSnowBoost(enabled);
+    return enabled;
 }
