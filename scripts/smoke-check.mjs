@@ -55,8 +55,12 @@ for (const match of ui.matchAll(/getElementById\(['"]([^'"]+)['"]\)/g)) {
 pass('UI 代码引用的 HTML 元素均存在');
 
 const gestures = fs.readFileSync(path.join(jsDir, 'gestures.js'), 'utf8');
-if (gestures.includes("delegate: 'GPU'") && gestures.includes("delegate: 'CPU'")) {
-    pass('手势识别包含 GPU → CPU 降级路径');
+if (
+    (gestures.includes("delegate: 'GPU'") && gestures.includes("delegate: 'CPU'")) ||
+    (gestures.includes("firstDelegate = isIOS ? 'CPU' : 'GPU'") &&
+     gestures.includes("secondDelegate = isIOS ? 'GPU' : 'CPU'"))
+) {
+    pass('手势识别包含按设备选择 GPU/CPU 并自动回退的兼容路径');
 } else fail('手势识别缺少 GPU/CPU 兼容路径');
 
 const capture = fs.readFileSync(path.join(jsDir, 'capture.js'), 'utf8');
