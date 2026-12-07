@@ -1,7 +1,4 @@
-/**
- * 冰雪圣诞树：细密霜枝、冰蓝/香槟金螺旋灯带、树顶星星与礼物盒。
- * 树体装饰粒子仍由 Particle 系统驱动，握拳/张手/捏合交互保持兼容。
- */
+/** 粉色星云粒子圣诞树：细密发光枝条、粉色螺旋灯带与发光树顶。 */
 import * as THREE from 'three';
 import { CONFIG, STATE } from './config.js';
 import { mainGroup, camera, clock } from './scene.js';
@@ -16,14 +13,13 @@ export function createTree() {
 
     createFrostBranches();
     createLightRibbons();
-    createGifts();
 
     // 轻盈的小型球饰，避免原版大方块造成的粗糙感。
     const kinds = [
-        { type: 'GOLD_SPHERE', color: 0xe9c77b, weight: 0.48, size: 0.22 },
-        { type: 'ICE_SPHERE', color: 0xc9e7ff, weight: 0.34, size: 0.18 },
-        { type: 'PEARL', color: 0xf4f2eb, weight: 0.13, size: 0.15 },
-        { type: 'RED', color: 0x9f2639, weight: 0.05, size: 0.19 },
+        { type: 'GOLD_SPHERE', color: 0xffa5dc, weight: 0.42, size: 0.16 },
+        { type: 'ICE_SPHERE', color: 0xffd6f0, weight: 0.30, size: 0.13 },
+        { type: 'PEARL', color: 0xffffff, weight: 0.20, size: 0.11 },
+        { type: 'RED', color: 0xd83b9a, weight: 0.08, size: 0.14 },
     ];
     const counts = kinds.map((k) => Math.round(CONFIG.particles.count * k.weight));
     counts[0] += CONFIG.particles.count - counts.reduce((a, b) => a + b, 0);
@@ -55,8 +51,8 @@ function createFrostBranches() {
     const positions = [];
     const h = CONFIG.particles.treeHeight;
     const radius = CONFIG.particles.treeRadius;
-    const levels = 76;
-    const around = 38;
+    const levels = 92;
+    const around = 48;
 
     // Dense icy branch skeleton and short needles create a soft, feathery fir silhouette.
     for (let row = 0; row < levels; row++) {
@@ -89,7 +85,7 @@ function createFrostBranches() {
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
     const branches = new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({
-        color: 0xeaf5ff, transparent: true, opacity: 0.82,
+        color: 0xffb9e5, transparent: true, opacity: 0.42,
         blending: THREE.AdditiveBlending, depthWrite: false,
     }));
     branches.frustumCulled = false;
@@ -98,7 +94,7 @@ function createFrostBranches() {
     const innerGlow = new THREE.Mesh(
         new THREE.ConeGeometry(radius * 0.76, h * 0.94, 56, 1, true),
         new THREE.MeshBasicMaterial({
-            color: 0x9dc9eb, transparent: true, opacity: 0.075,
+            color: 0xd83b9a, transparent: true, opacity: 0.035,
             side: THREE.DoubleSide, depthWrite: false,
         })
     );
@@ -108,8 +104,8 @@ function createLightRibbons() {
     const h = CONFIG.particles.treeHeight;
     const radius = CONFIG.particles.treeRadius;
     for (const spec of [
-        { color: 0xa9ddff, width: 0.075, turns: 4.1, phase: 0 },
-        { color: 0xe9c77b, width: 0.035, turns: 4.1, phase: Math.PI * 0.22 },
+        { color: 0xff8bd1, width: 0.055, turns: 4.4, phase: 0 },
+        { color: 0xffd8f0, width: 0.025, turns: 4.4, phase: Math.PI * 0.22 },
     ]) {
         const points = [];
         const steps = 260;
@@ -126,7 +122,7 @@ function createLightRibbons() {
             new THREE.MeshBasicMaterial({
                 color: spec.color,
                 transparent: true,
-                opacity: spec.color === 0xa9ddff ? 0.9 : 0.72,
+                opacity: spec.color === 0xff8bd1 ? 0.78 : 0.58,
             })
         );
         icyStructure.add(tube);
@@ -173,7 +169,7 @@ export function updateStar() {
         star.material.emissiveIntensity = 1.0 + 0.3 * Math.sin(clock.elapsedTime * 1.5);
     }
     // 散开时隐藏固定树枝和灯带，让粒子云的手势效果保持清楚。
-    if (icyStructure) icyStructure.visible = STATE.mode !== 'SCATTER';
+    if (icyStructure) icyStructure.visible = STATE.mode !== 'SCATTER' && clock.elapsedTime > 2.8;
 }
 
 function createStar() {
@@ -191,7 +187,7 @@ function createStar() {
     });
     geometry.center();
     const material = new THREE.MeshStandardMaterial({
-        color: 0xfff0bd, emissive: 0xffd778, emissiveIntensity: 1.25,
+        color: 0xffe2f4, emissive: 0xff79c9, emissiveIntensity: 1.8,
         metalness: 0.72, roughness: 0.12,
     });
     const mesh = new THREE.Mesh(geometry, material);
@@ -204,7 +200,7 @@ export function createDust() {
     if (!count) return;
     const geometry = new THREE.TetrahedronGeometry(0.055, 0);
     const material = new THREE.MeshBasicMaterial({
-        color: 0xd7edff, transparent: true, opacity: 0.72,
+        color: 0xffa8dd, transparent: true, opacity: 0.82,
         blending: THREE.AdditiveBlending, depthWrite: false,
     });
     const instanced = makeInstancedMesh(geometry, material, count);
