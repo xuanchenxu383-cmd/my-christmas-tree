@@ -55,30 +55,33 @@ function createFrostBranches() {
     const positions = [];
     const h = CONFIG.particles.treeHeight;
     const radius = CONFIG.particles.treeRadius;
+    const levels = 76;
+    const around = 38;
 
-    // 多层向下伸展的枝条，每根主枝带数根细针叶。
-    const levels = 46;
-    const around = 22;
+    // Dense icy branch skeleton and short needles create a soft, feathery fir silhouette.
     for (let row = 0; row < levels; row++) {
         const t = row / (levels - 1);
-        const y = h * (0.43 - t * 0.88);
-        const r = Math.max(0.18, radius * (1 - t) * 0.94);
-        for (let b = 0; b < around; b++) {
-            const a = (b / around) * Math.PI * 2 + (row % 2) * 0.13;
-            const ca = Math.cos(a), sa = Math.sin(a);
-            const root = new THREE.Vector3(ca * r * 0.12, y + 0.12, sa * r * 0.12);
-            const tip = new THREE.Vector3(ca * r, y - 0.1 - (1 - t) * 0.55, sa * r);
+        const y = h * (0.46 - t * 0.91);
+        const r = Math.max(0.12, radius * Math.pow(1 - t, 0.92));
+        for (let branch = 0; branch < around; branch++) {
+            const angle = (branch / around) * Math.PI * 2 + row * 0.17;
+            const ca = Math.cos(angle), sa = Math.sin(angle);
+            const root = new THREE.Vector3(ca * r * 0.06, y + 0.18, sa * r * 0.06);
+            const tip = new THREE.Vector3(ca * r, y - 0.12 - (1 - t) * 0.52, sa * r);
             positions.push(...root.toArray(), ...tip.toArray());
 
-            for (let n = 0; n < 5; n++) {
-                const f = 0.28 + n * 0.14;
-                const cx = THREE.MathUtils.lerp(root.x, tip.x, f);
-                const cz = THREE.MathUtils.lerp(root.z, tip.z, f);
-                const cy = THREE.MathUtils.lerp(root.y, tip.y, f);
-                const side = (n % 2 ? 1 : -1) * (0.28 + Math.random() * 0.18);
-                const len = (0.32 + Math.random() * 0.26) * (1 - t * 0.45);
-                positions.push(cx, cy, cz, cx + (-sa * side + ca * len * 0.35), cy - len * 0.45, cz + (ca * side + sa * len * 0.35));
-                positions.push(cx, cy, cz, cx + (sa * side + ca * len * 0.35), cy - len * 0.45, cz + (-ca * side + sa * len * 0.35));
+            for (let n = 0; n < 11; n++) {
+                const f = 0.18 + n * 0.071;
+                const x = THREE.MathUtils.lerp(root.x, tip.x, f);
+                const py = THREE.MathUtils.lerp(root.y, tip.y, f);
+                const z = THREE.MathUtils.lerp(root.z, tip.z, f);
+                const side = (n % 2 ? 1 : -1) * (0.18 + Math.random() * 0.16);
+                const len = (0.22 + Math.random() * 0.32) * (1 - t * 0.38);
+                const up = 0.10 + Math.random() * 0.20;
+                const dx = -sa * side + ca * len * 0.34;
+                const dz = ca * side + sa * len * 0.34;
+                positions.push(x, py, z, x + dx, py - len * 0.38 + up, z + dz);
+                positions.push(x, py, z, x - dx * 0.72, py - len * 0.24 + up * 0.7, z - dz * 0.72);
             }
         }
     }
@@ -86,24 +89,21 @@ function createFrostBranches() {
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
     const branches = new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({
-        color: 0xeaf5ff,
-        transparent: true,
-        opacity: 0.76,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
+        color: 0xeaf5ff, transparent: true, opacity: 0.82,
+        blending: THREE.AdditiveBlending, depthWrite: false,
     }));
     branches.frustumCulled = false;
     icyStructure.add(branches);
 
-    // 柔和的冷白色树心，给枝叶一点体积感。
-    const glow = new THREE.Mesh(
-        new THREE.ConeGeometry(radius * 0.72, h * 0.92, 48, 1, true),
-        new THREE.MeshBasicMaterial({ color: 0x8eb9d8, transparent: true, opacity: 0.055, side: THREE.DoubleSide, depthWrite: false })
+    const innerGlow = new THREE.Mesh(
+        new THREE.ConeGeometry(radius * 0.76, h * 0.94, 56, 1, true),
+        new THREE.MeshBasicMaterial({
+            color: 0x9dc9eb, transparent: true, opacity: 0.075,
+            side: THREE.DoubleSide, depthWrite: false,
+        })
     );
-    glow.position.y = 0;
-    icyStructure.add(glow);
+    icyStructure.add(innerGlow);
 }
-
 function createLightRibbons() {
     const h = CONFIG.particles.treeHeight;
     const radius = CONFIG.particles.treeRadius;
