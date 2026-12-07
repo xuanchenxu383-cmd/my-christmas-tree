@@ -49,26 +49,25 @@ for (const name of jsFiles) {
 }
 
 const main = fs.readFileSync(path.join(jsDir, 'main.js'), 'utf8');
-for (const id of ['canvas-container', 'replay-btn', 'snow-btn']) {
+for (const id of ['canvas-container', 'replay-btn']) {
     if (!html.includes('id="' + id + '"')) fail('展示页面缺少元素：' + id);
 }
-if (main.includes("from './gestures.js'") || main.includes("initGestures(")) {
+if (html.includes('id="snow-btn"') || html.includes('下载源码') || html.includes('id="webcam"')) {
+    fail('简洁展示页不应出现旧版控制项或摄像头界面');
+} else pass('展示页只保留画布与 Replay，没有旧版控制项');
+
+if (main.includes("from './gestures.js'") || main.includes('initGestures(')) {
     fail('无手势展示模式不应加载摄像头或手势识别');
-} else pass('展示页面控件存在，且未启用摄像头/手势识别');
-
-const mainSource = fs.readFileSync(path.join(jsDir, 'main.js'), 'utf8');
-if (!mainSource.includes('initGestures') && !mainSource.includes('./gestures.js')) {
-    pass('展示版不初始化摄像头或手势识别');
-} else fail('展示版仍然引用手势识别');
-
-if (!html.includes('replay-btn') || !html.includes('snow-btn') || !html.includes('下载源码') || !html.includes('archive/refs/heads/main.zip')) {
-    fail('展示页缺少 Replay / Snow+ / 下载源码控件');
-} else pass('展示页包含 Replay、Snow+ 与下载源码控件');
+} else pass('展示版不加载摄像头或手势识别');
 
 const htmlLower = html.toLowerCase();
 if (htmlLower.includes('@mediapipe/tasks-vision') || htmlLower.includes('id="webcam"')) {
     fail('纯展示版不应加载 MediaPipe 或摄像头元素');
 } else pass('HTML 不包含 MediaPipe 或摄像头界面');
+
+if (!html.includes('Pink Nebula') || !html.includes('PINK NEBULA')) {
+    fail('页面缺少 Pink Nebula 品牌标题');
+} else pass('页面标题与副标题均为 Pink Nebula');
 
 
 if (process.exitCode) process.exit(process.exitCode);
