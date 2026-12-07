@@ -61,8 +61,9 @@ async function onSave(e) {
 
     // Open a blank tab before awaiting canvas.toBlob; iOS Safari requires
     // popup creation to happen directly in the trusted click event.
-    const saveWindow = openSaveWindow();
+    let saveWindow = null;
     try {
+        saveWindow = openSaveWindow();
         const ok = await saveImage(saveWindow);
         btn.textContent = ok ? 'Saved' : 'Failed';
     } catch (err) {
