@@ -1,8 +1,8 @@
 :root {
     color-scheme: dark;
-    --ice: #dcecff;
-    --gold: #d9c18a;
-    --night: #061326;
+    --ice: #ffd7f1;
+    --gold: #ff8bd1;
+    --night: #020106;
 }
 * { box-sizing: border-box; }
 html, body {
@@ -10,7 +10,7 @@ html, body {
     height: 100%;
     margin: 0;
     overflow: hidden;
-    background: radial-gradient(ellipse at 50% 68%, #18334b 0%, #0a1a2d 46%, #030916 100%);
+    background: radial-gradient(ellipse at 50% 68%, #170817 0%, #08030c 48%, #010104 100%);
     font-family: 'Cinzel', Georgia, serif;
 }
 body::before {
@@ -20,7 +20,7 @@ body::before {
     z-index: 0;
     pointer-events: none;
     background:
-        radial-gradient(ellipse at 50% 88%, rgba(122, 177, 218, .17), transparent 38%),
+        radial-gradient(ellipse at 50% 88%, rgba(255, 91, 190, .13), transparent 38%),
         linear-gradient(180deg, rgba(2, 9, 20, .12), transparent 30%, rgba(2, 8, 18, .18));
 }
 #canvas-container {
@@ -43,17 +43,17 @@ body::before {
     align-items: center;
     justify-content: center;
     gap: 12px;
-    background: #061326;
+    background: #020106;
     transition: opacity .7s ease;
 }
 .loader-star {
-    color: #f3e4bd;
+    color: #ffd5f1;
     font-size: 34px;
-    text-shadow: 0 0 22px #cce7ff, 0 0 48px #fff;
+    text-shadow: 0 0 22px #ff8bd1, 0 0 48px #ffd7f1;
     animation: loader-pulse 1.6s ease-in-out infinite;
 }
 .loader-text {
-    color: rgba(224, 236, 250, .7);
+    color: rgba(255, 210, 239, .7);
     font-size: 10px;
     letter-spacing: 5px;
 }
@@ -77,10 +77,10 @@ body::before {
     justify-content: center;
     min-height: 40px;
     padding: 0 17px;
-    border: 1px solid rgba(196, 218, 244, .52);
+    border: 1px solid rgba(255, 157, 218, .42);
     border-radius: 24px;
-    background: rgba(5, 17, 36, .74);
-    color: #e9eef7;
+    background: rgba(16, 3, 15, .72);
+    color: #ffe7f6;
     font-family: 'Cinzel', Georgia, serif;
     font-size: 13px;
     line-height: 1;
@@ -95,13 +95,13 @@ body::before {
 .top-controls button:hover,
 .top-controls a:hover,
 .top-controls .pressed {
-    border-color: rgba(247, 224, 177, .9);
-    background: rgba(184, 159, 111, .25);
+    border-color: rgba(255, 169, 220, .9);
+    background: rgba(194, 55, 139, .25);
     transform: translateY(-1px);
 }
 #snow-btn[aria-pressed="true"] {
-    border-color: rgba(247, 224, 177, .95);
-    background: rgba(184, 159, 111, .32);
+    border-color: rgba(255, 169, 220, .95);
+    background: rgba(194, 55, 139, .32);
 }
 .greeting {
     position: fixed;
@@ -112,7 +112,7 @@ body::before {
     text-align: center;
     pointer-events: none;
     padding: 0 10px;
-    text-shadow: 0 0 20px rgba(185, 218, 255, .35);
+    text-shadow: 0 0 20px rgba(255, 135, 211, .35);
 }
 .greeting h1 {
     margin: 0;
@@ -122,18 +122,18 @@ body::before {
     font-weight: 400;
     line-height: .98;
     letter-spacing: .3px;
-    text-shadow: 0 0 14px rgba(216, 235, 255, .46), 0 0 42px rgba(162, 206, 255, .28);
+    text-shadow: 0 0 14px rgba(255, 203, 237, .55), 0 0 42px rgba(255, 90, 188, .36);
 }
 .greeting p {
     margin: 12px 0 0;
-    color: rgba(226, 236, 249, .78);
+    color: rgba(255, 220, 241, .78);
     font-family: 'Cinzel', Georgia, serif;
     font-size: clamp(9px, 1.5vw, 13px);
     letter-spacing: 5px;
 }
 .greeting p span {
     padding: 0 5px;
-    color: #d7bd88;
+    color: #ff91d2;
 }
 @media (max-width: 600px) {
     .top-controls {
