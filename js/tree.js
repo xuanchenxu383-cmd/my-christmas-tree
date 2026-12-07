@@ -15,10 +15,10 @@ export function createTree() {
 
     // 轻盈的小型球饰，避免原版大方块造成的粗糙感。
     const kinds = [
-        { type: 'GOLD_SPHERE', color: 0xffa5dc, weight: 0.42, size: 0.16 },
-        { type: 'ICE_SPHERE', color: 0xffd6f0, weight: 0.30, size: 0.13 },
-        { type: 'PEARL', color: 0xffffff, weight: 0.20, size: 0.11 },
-        { type: 'RED', color: 0xd83b9a, weight: 0.08, size: 0.14 },
+        { type: 'GOLD_SPHERE', color: 0xff8fce, weight: 0.42, size: 0.095 },
+        { type: 'ICE_SPHERE', color: 0xffc9eb, weight: 0.30, size: 0.075 },
+        { type: 'PEARL', color: 0xfff4fb, weight: 0.20, size: 0.065 },
+        { type: 'RED', color: 0xf05bb3, weight: 0.08, size: 0.085 },
     ];
     const counts = kinds.map((k) => Math.round(CONFIG.particles.count * k.weight));
     counts[0] += CONFIG.particles.count - counts.reduce((a, b) => a + b, 0);
@@ -172,25 +172,25 @@ export function updateStar() {
 }
 
 function createStar() {
+    // A luminous pink heart, matching the topper in the reference video.
     const shape = new THREE.Shape();
-    for (let i = 0; i < 10; i++) {
-        const a = (i * Math.PI) / 5 + Math.PI / 2;
-        const r = i % 2 === 0 ? 1.45 : 0.66;
-        const x = Math.cos(a) * r, y = Math.sin(a) * r;
-        if (i === 0) shape.moveTo(x, y);
-        else shape.lineTo(x, y);
-    }
-    shape.closePath();
+    shape.moveTo(0, -1.05);
+    shape.bezierCurveTo(-0.35, -0.72, -1.35, -0.05, -1.28, 0.72);
+    shape.bezierCurveTo(-1.2, 1.42, -0.32, 1.5, 0, 0.82);
+    shape.bezierCurveTo(0.32, 1.5, 1.2, 1.42, 1.28, 0.72);
+    shape.bezierCurveTo(1.35, -0.05, 0.35, -0.72, 0, -1.05);
     const geometry = new THREE.ExtrudeGeometry(shape, {
-        depth: 0.28, bevelEnabled: true, bevelThickness: 0.12, bevelSize: 0.1, bevelSegments: 3,
+        depth: 0.22, bevelEnabled: true, bevelThickness: 0.12,
+        bevelSize: 0.1, bevelSegments: 4, curveSegments: 20,
     });
     geometry.center();
     const material = new THREE.MeshStandardMaterial({
-        color: 0xffe2f4, emissive: 0xff79c9, emissiveIntensity: 1.8,
-        metalness: 0.72, roughness: 0.12,
+        color: 0xffb6e0, emissive: 0xff4eae, emissiveIntensity: 2.3,
+        metalness: 0.35, roughness: 0.16,
     });
     const mesh = new THREE.Mesh(geometry, material);
-    mesh.position.set(0, CONFIG.particles.treeHeight / 2 + 1.2, 0);
+    mesh.position.set(0, CONFIG.particles.treeHeight / 2 + 1.05, 0);
+    mesh.scale.setScalar(0.72);
     return mesh;
 }
 
