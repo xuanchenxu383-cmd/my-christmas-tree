@@ -28,12 +28,19 @@ export async function saveImage(saveWindow = null) {
     canvas.width = gl.width;
     canvas.height = gl.height;
     const ctx = canvas.getContext('2d');
+    if (!ctx) {
+        if (saveWindow && !saveWindow.closed) saveWindow.close();
+        return false;
+    }
 
     ctx.drawImage(gl, 0, 0);
     drawTitle(ctx, canvas.width, canvas.height);
 
     const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
-    if (!blob) return false;
+    if (!blob) {
+        if (saveWindow && !saveWindow.closed) saveWindow.close();
+        return false;
+    }
 
     const url = URL.createObjectURL(blob);
     const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
@@ -54,7 +61,7 @@ export async function saveImage(saveWindow = null) {
     }
 
     // Give the browser time to consume the blob before releasing its URL.
-    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
 
     if (!opened && saveWindow && !saveWindow.closed) saveWindow.close();
     return opened;
