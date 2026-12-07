@@ -41,6 +41,7 @@ export function initScene() {
     container.appendChild(renderer.domElement);
 
     mainGroup = new THREE.Group();
+    if (window.innerWidth > 700) mainGroup.position.x = -8.5;
     scene.add(mainGroup);
 
     setupEnvironment();
