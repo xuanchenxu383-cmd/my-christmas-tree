@@ -54,14 +54,14 @@ for (const match of ui.matchAll(/getElementById\(['"]([^'"]+)['"]\)/g)) {
 }
 pass('UI 代码引用的 HTML 元素均存在');
 
-const gestures = fs.readFileSync(path.join(jsDir, 'gestures.js'), 'utf8');
-if (
-    (gestures.includes("delegate: 'GPU'") && gestures.includes("delegate: 'CPU'")) ||
-    (gestures.includes("firstDelegate = isIOS ? 'CPU' : 'GPU'") &&
-     gestures.includes("secondDelegate = isIOS ? 'GPU' : 'CPU'"))
-) {
-    pass('手势识别包含按设备选择 GPU/CPU 并自动回退的兼容路径');
-} else fail('手势识别缺少 GPU/CPU 兼容路径');
+const mainSource = fs.readFileSync(path.join(jsDir, 'main.js'), 'utf8');
+if (!mainSource.includes('initGestures') && !mainSource.includes('./gestures.js')) {
+    pass('展示版不初始化摄像头或手势识别');
+} else fail('展示版仍然引用手势识别');
+
+if (!html.includes('replay-btn') || !html.includes('snow-btn') || !html.includes('source-btn')) {
+    fail('展示页缺少 Replay / Snow+ / 下载源码控件');
+} else pass('展示页包含 Replay、Snow+ 与下载源码控件');
 
 const capture = fs.readFileSync(path.join(jsDir, 'capture.js'), 'utf8');
 if (capture.includes("window.open('about:blank'") && ui.includes('openSaveWindow()')) {
