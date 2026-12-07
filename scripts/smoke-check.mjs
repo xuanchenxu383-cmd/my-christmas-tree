@@ -4,10 +4,10 @@ import { spawnSync } from 'node:child_process';
 
 const root = process.cwd();
 const fail = (message) => {
-    console.error(\`✗ \${message}\`);
+    console.error('✗ ' + message);
     process.exitCode = 1;
 };
-const pass = (message) => console.log(\`✓ \${message}\`);
+const pass = (message) => console.log('✓ ' + message);
 
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const importMapMatch = html.match(/<script type="importmap">([\s\S]*?)<\/script>/);
@@ -16,17 +16,17 @@ else {
     try {
         const map = JSON.parse(importMapMatch[1]);
         for (const key of ['three', 'three/addons/', '@mediapipe/tasks-vision']) {
-            if (!map.imports?.[key]) fail(\`import map 缺少 \${key}\`);
+            if (!map.imports?.[key]) fail('import map 缺少 ' + key);
         }
         pass('import map JSON 与核心依赖映射有效');
     } catch (error) {
-        fail(\`import map JSON 无效：\${error.message}\`);
+        fail('import map JSON 无效：' + error.message);
     }
 }
 
 for (const asset of ['css/style.css', 'js/main.js']) {
-    if (fs.existsSync(path.join(root, asset))) pass(\`入口资源存在：\${asset}\`);
-    else fail(\`入口资源缺失：\${asset}\`);
+    if (fs.existsSync(path.join(root, asset))) pass('入口资源存在：' + asset);
+    else fail('入口资源缺失：' + asset);
 }
 
 const jsDir = path.join(root, 'js');
@@ -38,19 +38,19 @@ for (const name of jsFiles) {
         input: source,
         encoding: 'utf8',
     });
-    if (syntax.status !== 0) fail(\`\${name} 语法检查失败：\${syntax.stderr}\`);
-    else pass(\`\${name} ES module 语法通过\`);
+    if (syntax.status !== 0) fail(name + ' 语法检查失败：' + syntax.stderr);
+    else pass(name + ' ES module 语法通过');
 
     const imports = source.matchAll(/(?:from\s*|import\s*)['"]((?:\.{1,2})\/[^'"]+)['"]/g);
     for (const match of imports) {
         const target = path.resolve(jsDir, match[1]);
-        if (!fs.existsSync(target)) fail(\`\${name} 引用了不存在的文件：\${match[1]}\`);
+        if (!fs.existsSync(target)) fail(name + ' 引用了不存在的文件：' + match[1]);
     }
 }
 
 const ui = fs.readFileSync(path.join(jsDir, 'ui.js'), 'utf8');
 for (const match of ui.matchAll(/getElementById\(['"]([^'"]+)['"]\)/g)) {
-    if (!html.includes(\`id="\${match[1]}"\`)) fail(\`index.html 缺少 UI 元素：\${match[1]}\`);
+    if (!html.includes('id="' + match[1] + '"')) fail('index.html 缺少 UI 元素：' + match[1]);
 }
 pass('UI 代码引用的 HTML 元素均存在');
 
