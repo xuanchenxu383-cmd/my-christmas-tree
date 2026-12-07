@@ -30,14 +30,23 @@ export class Particle {
         const a = Math.random() * Math.PI * 2, r = 2.1 + Math.random() * 6.4;
         this.posNebula.set(Math.cos(a) * r, -11.4 + (Math.random() - 0.5) * 0.75, Math.sin(a) * r * 0.48);
         if (this.type === 'PHOTO') { this.posTree.set(0, 0, 0); return; }
-        const h = CONFIG.particles.treeHeight, t = Math.pow(Math.random(), 0.82);
-        const y = t * h - h / 2, taper = Math.pow(1 - t, 0.9);
-        const layer = Math.floor(t * 7);
-        const scallop = 0.83 + 0.17 * Math.sin(layer * Math.PI * 2 / 7 + 0.35);
-        const aTree = Math.random() * Math.PI * 2 + t * 15;
-        const outer = CONFIG.particles.treeRadius * taper * scallop;
-        const rTree = outer * (0.42 + Math.pow(Math.random(), 0.7) * 0.58);
-        const feather = (Math.random() - 0.5) * (0.35 + taper * 0.5);
+        const h = CONFIG.particles.treeHeight;
+        // 原视频的树冠由一层层横向伸展的枝叶构成，不是均匀的光滑圆锥。
+        // 将粒子分配到 9 层枝叶带：每层中段饱满、上下边缘收窄，形成清楚的层叠轮廓。
+        const tierCount = 9;
+        const tier = Math.min(tierCount - 1, Math.floor(Math.random() * tierCount));
+        const withinTier = Math.random();
+        const t = (tier + 0.12 + withinTier * 0.76) / tierCount;
+        const y = t * h - h / 2;
+        const tierCenter = (tier + 0.5) / tierCount;
+        const taper = Math.pow(1 - tierCenter, 0.88);
+        const tierEnvelope = 0.72 + 0.28 * Math.sin(withinTier * Math.PI);
+        const aTree = Math.random() * Math.PI * 2 + tier * 0.31;
+        // 外缘有轻微枝梢起伏，避免机械的整齐圆盘；内部保持高密度粉白星尘。
+        const branchEdge = 0.91 + 0.09 * Math.sin(aTree * 7 + tier * 1.7);
+        const outer = CONFIG.particles.treeRadius * taper * tierEnvelope * branchEdge;
+        const rTree = outer * (0.18 + Math.pow(Math.random(), 0.62) * 0.82);
+        const feather = (Math.random() - 0.5) * (0.18 + taper * 0.22);
         this.posTree.set(Math.cos(aTree) * rTree, y + feather, Math.sin(aTree) * rTree);
     }
     randomizeScatterPosition(minR, spread) {
