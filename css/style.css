@@ -1,600 +1,80 @@
-/* ============ 基础 ============ */
-body {
-    margin: 0;
-    overflow: hidden;
-    background: radial-gradient(circle at center, #0f2027 0%, #203a43 50%, #2c5364 100%);
-    background-color: #050d1a;
-    font-family: 'Times New Roman', serif;
+* { box-sizing: border-box; }
+:root {
+  color-scheme: dark;
+  --ice: #dceeff;
+  --gold: #e5c98a;
+  --navy: #061326;
 }
-
-#canvas-container {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
+html, body {
+  width: 100%; height: 100%; margin: 0; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 70%, #19334c 0%, #0a1b30 42%, #030a17 100%);
 }
-
-/* ============ 加载遮罩 ============ */
+body { font-family: 'Cinzel', Georgia, serif; color: var(--ice); }
+#canvas-container { position: fixed; inset: 0; z-index: 1; }
+#canvas-container canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; }
 #loader {
-    position: absolute;
-    inset: 0;
-    background: #050d1a;
-    z-index: 100;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    transition: opacity 0.8s ease-out;
+  position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 14px;
+  background: #061326; color: #d7e9fa; letter-spacing: 5px; font-size: 10px;
+  transition: opacity .8s ease, visibility .8s ease;
 }
-
-.spinner {
-    width: 40px;
-    height: 40px;
-    border: 1px solid rgba(212, 175, 55, 0.2);
-    border-top: 1px solid #d4af37;
-    border-radius: 50%;
-    animation: spin 1s linear infinite;
+#loader .loader-star { color: #f6e2ad; font-size: 38px; text-shadow: 0 0 24px #e8d49b; }
+#loader.loaded { opacity: 0; visibility: hidden; }
+.code-text {
+  position: fixed; z-index: 2; left: 5%; top: 17%; width: 34%;
+  color: rgba(176, 199, 224, .10); pointer-events: none; overflow: hidden;
+  mask-image: linear-gradient(90deg, #000 55%, transparent);
 }
-
-@keyframes spin {
-    to { transform: rotate(360deg); }
+.code-text pre {
+  margin: 0; white-space: pre-wrap; font: 11px/1.7 ui-monospace, SFMono-Regular, monospace;
+  text-shadow: 0 0 12px rgba(150, 194, 232, .08);
 }
-
-.loader-text {
-    color: #d4af37;
-    font-size: 14px;
-    letter-spacing: 4px;
-    margin-top: 20px;
-    text-transform: uppercase;
-    font-weight: 100;
+.top-actions {
+  position: fixed; z-index: 10; top: max(18px, env(safe-area-inset-top));
+  right: max(18px, env(safe-area-inset-right));
+  display: flex; align-items: center; gap: 10px;
 }
-
-/* 尊重「减少动态效果」的系统偏好 */
+.pill {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 42px; padding: 0 18px; border-radius: 24px;
+  border: 1px solid rgba(194, 219, 245, .5);
+  color: #e5edf8; background: rgba(5, 17, 36, .78);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  font: 500 13px 'Cinzel', Georgia, serif; text-decoration: none;
+  white-space: nowrap; cursor: pointer; box-shadow: 0 4px 18px rgba(0,0,0,.16);
+  transition: background .25s ease, border-color .25s ease, transform .25s ease;
+}
+.pill:hover, .pill:focus-visible { background: rgba(153, 190, 224, .18); border-color: #e6f1ff; outline: none; }
+.pill:active { transform: scale(.96); }
+.pill.active { border-color: rgba(232, 207, 153, .9); color: #f2dfb3; background: rgba(127, 105, 65, .24); }
+.greeting {
+  position: fixed; z-index: 5; left: 0; right: 0;
+  bottom: max(7.5%, env(safe-area-inset-bottom)); text-align: center; pointer-events: none;
+}
+.greeting h1 {
+  margin: 0; color: #f8f7fb; font: 400 clamp(58px, 9vw, 112px)/.95 'Great Vibes', cursive;
+  text-shadow: 0 0 16px rgba(207, 230, 255, .55), 0 0 42px rgba(173, 210, 248, .28);
+  white-space: nowrap;
+}
+.greeting p {
+  margin: 15px 0 0; color: rgba(222, 234, 247, .78);
+  font: 500 11px 'Cinzel', Georgia, serif; letter-spacing: 5px;
+}
+.greeting p span { color: #d8c18f; padding: 0 7px; }
+#error-message { display: none; }
+@media (max-width: 600px) {
+  .top-actions { top: max(15px, env(safe-area-inset-top)); right: 14px; gap: 6px; }
+  .pill { min-height: 36px; padding: 0 12px; font-size: 10px; }
+  .greeting { bottom: max(8%, env(safe-area-inset-bottom)); }
+  .greeting h1 { font-size: clamp(52px, 13vw, 74px); }
+  .greeting p { margin-top: 10px; font-size: 9px; letter-spacing: 3px; }
+  .code-text { left: 8%; top: 24%; width: 45%; }
+  .code-text pre { font-size: 8px; }
+}
+@media (max-height: 650px) {
+  .greeting { bottom: 5%; }
+  .greeting h1 { font-size: clamp(48px, 8vw, 76px); }
+}
 @media (prefers-reduced-motion: reduce) {
-    .spinner { animation: none; }
-}
-
-/* ============ UI 层 ============ */
-#ui-layer {
-    position: absolute;
-    inset: 0;
-    z-index: 10;
-    pointer-events: none;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding-top: 40px;
-    box-sizing: border-box;
-    transition: opacity 0.5s ease;
-}
-
-h1 {
-    color: #fceea7;
-    font-size: clamp(28px, 6vw, 56px);
-    margin: 0;
-    font-weight: 400;
-    letter-spacing: 6px;
-    text-shadow: 0 0 50px rgba(252, 238, 167, 0.6);
-    background: linear-gradient(to bottom, #fff, #eebb66);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    font-family: 'Cinzel', 'Times New Roman', serif;
-    opacity: 0.9;
-    text-align: center;
-}
-
-/* ============ 控制按钮 ============ */
-.controls-wrapper {
-    position: absolute;
-    top: 30px;
-    right: 30px;
-    pointer-events: auto;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 10px;
-    z-index: 20;
-    transition: opacity 0.5s ease;
-}
-
-.btn-group {
-    display: flex;
-    gap: 10px;
-}
-
-.upload-btn {
-    background: rgba(20, 20, 20, 0.6);
-    border: 1px solid rgba(212, 175, 55, 0.4);
-    color: #d4af37;
-    padding: 10px 20px;
-    cursor: pointer;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    font-size: 10px;
-    transition: all 0.4s;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    backdrop-filter: blur(5px);
-    min-width: 120px;
-}
-
-.upload-btn:hover,
-.upload-btn:focus-within {
-    background: #d4af37;
-    color: #000;
-    box-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
-}
-
-.hint-text {
-    color: rgba(212, 175, 55, 0.5);
-    font-size: 9px;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    text-align: right;
-    line-height: 1.6;
-}
-
-input[type='file'] {
-    /* 不能用 display:none，否则键盘用户无法聚焦到 label 里的 input */
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    opacity: 0;
-    pointer-events: none;
-}
-
-/* ============ 摄像头预览 ============ */
-#webcam-wrapper {
-    position: absolute;
-    bottom: 30px;
-    left: 30px;
-    width: 280px;
-    height: 210px;
-    border: 1px solid rgba(212, 175, 55, 0.5);
-    box-shadow: 0 0 20px rgba(0, 0, 0, 0.9);
-    border-radius: 4px;
-    overflow: hidden;
-    pointer-events: none;
-    z-index: 50;
-    background: #000;
-    transition: opacity 0.5s ease;
-}
-
-#webcam {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transform: scaleX(-1); /* 镜像，符合照镜子的直觉 */
-}
-
-/* 状态条：默认只在摄像头预览下方显示一行简短提示 */
-#status-info {
-    position: absolute;
-    bottom: 5px;
-    left: 5px;
-    right: 5px;
-    color: rgba(212, 175, 55, 0.8);
-    font-size: 10px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    background: rgba(0, 0, 0, 0.5);
-    padding: 2px 5px;
-    pointer-events: none;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-/* ============ 快捷键状态 ============ */
-/* H：隐藏所有 UI，用于截图 / 录屏 */
-/*
- * 只写 opacity:0 是不够的：.controls-wrapper 自己声明了 pointer-events:auto，
- * 会盖过从祖先继承来的 none，于是「隐藏」后的按钮依然会吃掉点击 ——
- * 想拖拽旋转却打开了文件选择框。visibility:hidden 既能真正取消命中测试，
- * 也能让按钮退出 Tab 顺序；延迟 0.5s 生效是为了不打断淡出动画。
- */
-.ui-hidden-all #ui-layer,
-.ui-hidden-all #webcam-wrapper {
-    opacity: 0;
-    pointer-events: none;
-    visibility: hidden;
-    transition: opacity 0.5s ease, visibility 0s linear 0.5s;
-}
-
-/*
- * 这条必须单独写，且不能依赖上面那个带延迟的 visibility：
- * 一是 .controls-wrapper 自己的 pointer-events:auto 会盖过祖先的 none，
- * 二是 visibility 挂在 transition 上，延迟期间（以及标签页被浏览器冻结时）
- * 按钮依然可点。pointer-events 不参与过渡，写在这里是立即生效的。
- */
-.ui-hidden-all .controls-wrapper {
-    pointer-events: none;
-}
-
-/* D：手势原始数值默认隐藏，调阈值时才打开 */
-#debug-info {
-    position: absolute;
-    top: 5px;
-    left: 5px;
-    display: none;
-    color: rgba(212, 175, 55, 0.9);
-    font-size: 10px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    background: rgba(0, 0, 0, 0.6);
-    padding: 2px 5px;
-    pointer-events: none;
-}
-
-.debug-visible #debug-info {
-    display: block;
-}
-
-/* ============ 小屏适配 ============ */
-@media (max-width: 720px) {
-    .controls-wrapper {
-        top: auto;
-        bottom: 20px;
-        right: 20px;
-        left: 20px;
-        align-items: stretch;
-    }
-
-    .btn-group { justify-content: stretch; }
-    .upload-btn { flex: 1; }
-    .hint-text { text-align: center; }
-
-    #webcam-wrapper {
-        width: 140px;
-        height: 105px;
-        bottom: auto;
-        top: 20px;
-        left: 20px;
-    }
-}
-
-/* ============ 首次引导 ============ */
-#onboarding {
-    position: absolute;
-    inset: 0;
-    z-index: 80;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
-    box-sizing: border-box;
-    background: rgba(5, 13, 26, 0.72);
-    backdrop-filter: blur(6px);
-    animation: fade-in 0.5s ease both;
-}
-
-#onboarding[hidden] {
-    display: none;
-}
-
-.onboarding-card {
-    max-width: 440px;
-    width: 100%;
-    padding: 32px;
-    box-sizing: border-box;
-    border: 1px solid rgba(212, 175, 55, 0.35);
-    border-radius: 6px;
-    background: rgba(10, 16, 28, 0.9);
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
-    text-align: center;
-}
-
-.onboarding-card h2 {
-    margin: 0 0 24px;
-    color: #fceea7;
-    font-family: 'Cinzel', 'Times New Roman', serif;
-    font-size: 20px;
-    font-weight: 400;
-    letter-spacing: 3px;
-}
-
-.gesture-list {
-    list-style: none;
-    margin: 0 0 22px;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-}
-
-.gesture-list li {
-    display: grid;
-    grid-template-columns: 40px 1fr;
-    grid-template-rows: auto auto;
-    align-items: center;
-    gap: 2px 14px;
-    text-align: left;
-}
-
-.gesture-emoji {
-    grid-row: 1 / 3;
-    font-size: 30px;
-    line-height: 1;
-    text-align: center;
-}
-
-.gesture-list strong {
-    color: #d4af37;
-    font-size: 13px;
-    letter-spacing: 1px;
-    font-weight: 500;
-}
-
-.gesture-list li > span:last-child {
-    color: rgba(255, 255, 255, 0.6);
-    font-size: 12px;
-    line-height: 1.5;
-}
-
-.onboarding-note {
-    margin: 0 0 24px;
-    color: rgba(255, 255, 255, 0.45);
-    font-size: 11px;
-    line-height: 1.7;
-}
-
-.onboarding-note kbd {
-    display: inline-block;
-    padding: 1px 5px;
-    border: 1px solid rgba(212, 175, 55, 0.4);
-    border-radius: 3px;
-    color: #d4af37;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 10px;
-}
-
-.onboarding-start {
-    margin: 0 auto;
-    min-width: 160px;
-}
-
-@keyframes fade-in {
-    from { opacity: 0; }
-    to { opacity: 1; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    #onboarding { animation: none; }
-}
-
-
-/* ============ 移动端精细布局优化 ============ */
-@media (max-width: 720px) {
-    #ui-layer {
-        padding-top: max(24px, env(safe-area-inset-top));
-    }
-
-    h1 {
-        width: calc(100% - 32px);
-        font-size: clamp(25px, 8vw, 38px);
-        letter-spacing: 3px;
-        line-height: 1.2;
-        margin-top: 8px;
-        text-align: center;
-    }
-
-    .controls-wrapper {
-        position: fixed;
-        top: auto;
-        right: 12px;
-        bottom: max(14px, env(safe-area-inset-bottom));
-        left: 12px;
-        padding: 10px;
-        border: 1px solid rgba(212, 175, 55, 0.28);
-        border-radius: 10px;
-        background: linear-gradient(180deg, rgba(5, 13, 26, 0.76), rgba(5, 13, 26, 0.94));
-        backdrop-filter: blur(12px);
-        align-items: stretch;
-        gap: 8px;
-        box-sizing: border-box;
-    }
-
-    .btn-group {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
-    }
-
-    .upload-btn {
-        min-width: 0;
-        min-height: 44px;
-        padding: 9px 6px;
-        font-size: 11px;
-        letter-spacing: 1px;
-        white-space: nowrap;
-        box-sizing: border-box;
-    }
-
-    .hint-text {
-        margin: 0;
-        font-size: 10px;
-        line-height: 1.45;
-        text-align: center;
-        color: rgba(252, 238, 167, 0.72);
-    }
-
-    #webcam-wrapper {
-        top: max(16px, env(safe-area-inset-top));
-        left: 12px;
-        width: 112px;
-        height: 84px;
-        border-radius: 8px;
-        z-index: 50;
-    }
-
-    #status-info {
-        font-size: 8px;
-        left: 3px;
-        right: 3px;
-        bottom: 3px;
-    }
-
-    #onboarding {
-        padding: 16px;
-    }
-
-    .onboarding-card {
-        padding: 24px 20px;
-    }
-}
-
-@media (max-height: 700px) and (max-width: 720px) {
-    .controls-wrapper {
-        gap: 5px;
-        padding: 7px;
-    }
-
-    .upload-btn {
-        min-height: 38px;
-    }
-
-    .hint-text {
-        font-size: 9px;
-    }
-}
-
-
-/* ============ 冰雪圣诞视觉主题 ============ */
-body {
-    background: radial-gradient(ellipse at 50% 72%, #17324b 0%, #0a1b30 44%, #030a17 100%);
-}
-
-h1 {
-    position: absolute;
-    top: auto;
-    bottom: 112px;
-    left: 0;
-    width: 100%;
-    font-family: 'Great Vibes', 'Times New Roman', cursive;
-    font-size: clamp(54px, 9vw, 92px);
-    font-weight: 400;
-    font-style: italic;
-    letter-spacing: 1px;
-    line-height: 1;
-    color: #f5f7fb;
-    background: none;
-    -webkit-text-fill-color: #f5f7fb;
-    text-shadow: 0 0 18px rgba(177, 218, 255, 0.62), 0 0 42px rgba(180, 215, 255, 0.3);
-    opacity: 0.98;
-    z-index: 12;
-}
-
-h1::after {
-    content: '圣 诞 快 乐  ·  2 0 2 6';
-    display: block;
-    margin-top: 10px;
-    font-family: 'Cinzel', 'Times New Roman', serif;
-    font-size: 11px;
-    font-style: normal;
-    letter-spacing: 5px;
-    color: rgba(218, 231, 245, 0.72);
-    -webkit-text-fill-color: rgba(218, 231, 245, 0.72);
-    text-shadow: 0 0 12px rgba(170, 208, 255, 0.3);
-}
-
-.controls-wrapper {
-    top: 18px;
-    right: 18px;
-    bottom: auto;
-    align-items: flex-end;
-    gap: 8px;
-}
-
-.upload-btn {
-    border: 1px solid rgba(177, 211, 246, 0.42);
-    border-radius: 24px;
-    background: rgba(6, 18, 36, 0.72);
-    color: #e4edf8;
-    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.22);
-    backdrop-filter: blur(10px);
-    text-transform: none;
-    letter-spacing: 1px;
-    font-size: 11px;
-}
-
-.upload-btn:hover,
-.upload-btn:focus-within {
-    background: rgba(177, 211, 246, 0.2);
-    color: #fff;
-    border-color: rgba(220, 236, 255, 0.8);
-    box-shadow: 0 0 18px rgba(154, 204, 255, 0.24);
-}
-
-.hint-text {
-    color: rgba(215, 231, 249, 0.62);
-}
-
-#webcam-wrapper {
-    border-color: rgba(188, 218, 248, 0.48);
-    border-radius: 12px;
-    box-shadow: 0 0 22px rgba(137, 190, 239, 0.18);
-}
-
-#status-info {
-    color: rgba(231, 242, 255, 0.92);
-    background: rgba(4, 14, 28, 0.58);
-}
-
-@media (max-width: 720px) {
-    h1 {
-        bottom: 142px;
-        font-size: clamp(48px, 13vw, 70px);
-        letter-spacing: 0;
-    }
-
-    h1::after {
-        margin-top: 7px;
-        font-size: 9px;
-        letter-spacing: 3px;
-    }
-
-    .controls-wrapper {
-        top: 12px;
-        right: 10px;
-        bottom: auto;
-        left: auto;
-        width: min(62%, 310px);
-        padding: 0;
-        border: 0;
-        border-radius: 0;
-        background: transparent;
-        backdrop-filter: none;
-        align-items: flex-end;
-        gap: 5px;
-    }
-
-    .btn-group {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: flex-end;
-        gap: 5px;
-    }
-
-    .upload-btn {
-        min-height: 34px;
-        min-width: 0;
-        padding: 7px 11px;
-        font-size: 10px;
-        letter-spacing: 0.5px;
-        border-radius: 18px;
-    }
-
-    .hint-text {
-        display: none;
-    }
-
-    #webcam-wrapper {
-        top: 12px;
-        left: 10px;
-        width: 104px;
-        height: 78px;
-    }
-}
-
-@media (max-height: 760px) and (max-width: 720px) {
-    h1 { bottom: 118px; }
+  .pill { transition: none; }
 }
