@@ -88,7 +88,7 @@
 
 ```bash
 git clone https://github.com/xuanchenxu383-cmd/my-christmas-tree.git
-cd gesture-Christmas_tree-3d_with_photo
+cd my-christmas-tree
 
 python3 -m http.server 8000   # 或者：npx http-server .
 ```
