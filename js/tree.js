@@ -11,7 +11,8 @@ export function createTree() {
     icyStructure = new THREE.Group();
     mainGroup.add(icyStructure);
 
-    // 纯粒子树：不再叠加旧版固定枝条和螺旋线，避免出现白色线框树。
+    // Keep the tree made from particles, with one fine pink spiral of light around it.
+    createLightRibbons();
 
     // 轻盈的小型球饰，避免原版大方块造成的粗糙感。
     const kinds = [
