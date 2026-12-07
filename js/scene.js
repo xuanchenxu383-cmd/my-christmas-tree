@@ -28,7 +28,7 @@ export function initScene() {
 
     scene = new THREE.Scene();
     scene.background = new THREE.Color(CONFIG.colors.bg);
-    scene.fog = new THREE.FogExp2(CONFIG.colors.fog, 0.015);
+    scene.fog = new THREE.FogExp2(CONFIG.colors.fog, 0.003);
 
     camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 1000);
     camera.position.set(0, 2, CONFIG.camera.z);
@@ -41,7 +41,7 @@ export function initScene() {
     container.appendChild(renderer.domElement);
 
     mainGroup = new THREE.Group();
-    if (window.innerWidth > 700) mainGroup.position.x = -8.5;
+    if (window.innerWidth > 700) mainGroup.position.x = -4.2;
     scene.add(mainGroup);
 
     setupEnvironment();
@@ -61,17 +61,17 @@ function setupEnvironment() {
 function setupLights() {
     scene.add(new THREE.AmbientLight(0xffffff, 0.6));
 
-    const innerLight = new THREE.PointLight(0xff78c8, 2.8, 24);
+    const innerLight = new THREE.PointLight(0xff78c8, 1.6, 28);
     innerLight.position.set(0, 5, 0);
     mainGroup.add(innerLight);
 
-    const pinkKey = new THREE.SpotLight(0xff8bd1, 950);
+    const pinkKey = new THREE.SpotLight(0xff8bd1, 420);
     pinkKey.position.set(30, 40, 40);
     pinkKey.angle = 0.5;
     pinkKey.penumbra = 0.7;
     scene.add(pinkKey);
 
-    const roseFill = new THREE.DirectionalLight(0xffc4e8, 0.65);
+    const roseFill = new THREE.DirectionalLight(0xffc4e8, 0.28);
     roseFill.position.set(0, 0, 50);
     scene.add(roseFill);
 }
