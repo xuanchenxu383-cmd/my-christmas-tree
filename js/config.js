@@ -18,9 +18,9 @@ export const CONFIG = {
      * 真正的瓶颈是每帧要在 JS 里合成多少个矩阵 —— 手机上降档就是降这个。
      */
     quality: {
-        high:   { count: 1500, dustCount: 2000, snowCount: 1000, pixelRatio: 2 },
-        medium: { count: 1000, dustCount: 1200, snowCount: 600,  pixelRatio: 1.5 },
-        low:    { count: 700,  dustCount: 700,  snowCount: 400,  pixelRatio: 1 },
+        high:   { count: 5200, dustCount: 6200, snowCount: 650, pixelRatio: 1.75 },
+        medium: { count: 3600, dustCount: 4200, snowCount: 450, pixelRatio: 1.35 },
+        low:    { count: 2200, dustCount: 2600, snowCount: 300,  pixelRatio: 1 },
     },
 
     particles: {
