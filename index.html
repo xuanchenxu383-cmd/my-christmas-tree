@@ -3,17 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Pink Nebula · 粒子圣诞树</title>
-    <meta name="description" content="粉色星云粒子汇聚成一棵闪烁的圣诞树。">
+    <title>Pink Nebula · 圣诞粒子奇迹</title>
+    <meta name="description" content="一束粉色星光，汇聚成圣诞树。">
     <meta name="theme-color" content="#020106">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Pink Nebula · 粒子圣诞树">
-    <meta property="og:description" content="粉色星云粒子汇聚成一棵闪烁的圣诞树。">
+    <meta property="og:title" content="Pink Nebula · 圣诞粒子奇迹">
+    <meta property="og:description" content="一束粉色星光，汇聚成圣诞树。">
     <meta property="og:url" content="https://xuanchenxu383-cmd.github.io/my-christmas-tree/">
-    <meta property="og:image" content="https://xuanchenxu383-cmd.github.io/my-christmas-tree/assets/og-image.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Great+Vibes&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Great+Vibes&family=Noto+Serif+SC:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
     <script type="importmap">
     {
@@ -27,24 +26,35 @@
 <body>
     <div id="loader" aria-live="polite">
         <div class="loader-star">✦</div>
-        <div class="loader-text">A WINTER MEMORY</div>
+        <div class="loader-text">A LITTLE CHRISTMAS MAGIC</div>
     </div>
-
-    <div id="canvas-container" aria-label="动态冰雪圣诞树"></div>
-
-    <div class="top-controls" aria-label="圣诞树控制">
-        <button id="replay-btn" type="button">↻ Replay</button>
+    <div id="canvas-container" aria-label="粉色星光汇聚成圣诞树的动态场景"></div>
+    <div class="code-note" aria-hidden="true">
+        <div class="code-title">noel.js</div>
+        <pre>01  // Christmas Eve
+02  const tree = new Pine();
+03
+04  const light = gift.open();
+05  await light.spiral();
+06  const dust = light.scatter();
+07  await dust.gather();
+08
+09  tree.transform(dust);
+10  await dust.trace(ribbon);
+11  tree.top = heart(dust);
+12  write("Merry Christmas");</pre>
     </div>
-
-    <div class="greeting">
+    <div class="greeting" id="greeting">
         <h1>Merry Christmas</h1>
         <p class="to-line">TO: 亲爱的你</p>
-        <p>愿你的每一天都闪闪发光</p>
-        <p>愿温柔与幸运常伴身旁</p>
-        <p>愿所有美好如期而至</p>
-        <p class="signature">With love · 2026</p>
+        <div class="wish-copy">
+            <p>圣诞快乐！</p>
+            <p>愿这个冬天，爱与好运同在，</p>
+            <p>在光影摇曳的未来里，</p>
+            <p>愿你平安喜乐，</p>
+            <p>祝愿日新月异，岁岁常欢。</p>
+        </div>
     </div>
-
     <script type="module" src="js/main.js"></script>
 </body>
 </html>
