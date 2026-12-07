@@ -18,6 +18,7 @@ let snowSystem = null;
  */
 let fallSpeeds = null;
 let swayAmounts = null;
+let snowBoost = true;
 
 export function createSnow() {
     const count = CONFIG.particles.snowCount;
@@ -60,8 +61,8 @@ export function updateSnow(dt) {
 
     for (let i = 0; i < CONFIG.particles.snowCount; i++) {
         // 乘 dt：原实现每帧固定位移，144Hz 屏幕上雪会下得比 60Hz 快一倍多
-        positions[i * 3 + 1] -= fallSpeeds[i] * dt;
-        positions[i * 3] += Math.sin(t * 2 + i) * swayAmounts[i] * dt;
+        positions[i * 3 + 1] -= fallSpeeds[i] * dt * (snowBoost ? 1.65 : 0.55);
+        positions[i * 3] += Math.sin(t * 2 + i) * swayAmounts[i] * dt * (snowBoost ? 1.25 : 0.65);
 
         if (positions[i * 3 + 1] < RESET_BELOW) {
             positions[i * 3] = THREE.MathUtils.randFloatSpread(AREA.x);
@@ -71,4 +72,12 @@ export function updateSnow(dt) {
     }
 
     snowSystem.geometry.attributes.position.needsUpdate = true;
+}
+
+
+/** Snow+ 按钮：在轻雪与增强降雪之间切换。 */
+export function toggleSnowIntensity() {
+    snowBoost = !snowBoost;
+    if (snowSystem) snowSystem.material.opacity = snowBoost ? 0.82 : 0.42;
+    return snowBoost;
 }
