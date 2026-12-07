@@ -15,7 +15,7 @@ if (!importMapMatch) fail('index.html 缺少 import map');
 else {
     try {
         const map = JSON.parse(importMapMatch[1]);
-        for (const key of ['three', 'three/addons/', '@mediapipe/tasks-vision']) {
+        for (const key of ['three', 'three/addons/']) {
             if (!map.imports?.[key]) fail('import map 缺少 ' + key);
         }
         pass('import map JSON 与核心依赖映射有效');
@@ -63,10 +63,11 @@ if (!html.includes('replay-btn') || !html.includes('snow-btn') || !html.includes
     fail('展示页缺少 Replay / Snow+ / 下载源码控件');
 } else pass('展示页包含 Replay、Snow+ 与下载源码控件');
 
-const capture = fs.readFileSync(path.join(jsDir, 'capture.js'), 'utf8');
-if (capture.includes("window.open('about:blank'") && ui.includes('openSaveWindow()')) {
-    pass('图片导出在异步处理前同步打开 iOS 保存窗口');
-} else fail('iOS 图片导出缺少同步窗口处理');
+const htmlLower = html.toLowerCase();
+if (htmlLower.includes('@mediapipe/tasks-vision') || htmlLower.includes('id="webcam"')) {
+    fail('纯展示版不应加载 MediaPipe 或摄像头元素');
+} else pass('HTML 不包含 MediaPipe 或摄像头界面');
+
 
 if (process.exitCode) process.exit(process.exitCode);
 console.log('全部静态冒烟检查通过。注意：这不替代真实浏览器、摄像头和 iPhone 实机测试。');
