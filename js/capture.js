@@ -7,12 +7,18 @@
 import { composer, renderer } from './scene.js';
 
 const TITLE = 'Merry Christmas';
-const WATERMARK = 'github.com/Timo8848/gesture-Christmas_tree-3d_with_photo';
+const WATERMARK = 'github.com/xuanchenxu383-cmd/my-christmas-tree';
 
 /**
  * @returns {Promise<boolean>} 是否成功触发保存
  */
-export async function saveImage() {
+export function openSaveWindow() {
+    // Must run synchronously inside the click handler so iOS Safari does not
+    // classify the eventual image tab as a popup.
+    return isIOS() ? window.open('about:blank', '_blank') : null;
+}
+
+export async function saveImage(saveWindow = null) {
     const gl = renderer.domElement;
 
     // WebGL 默认会在合成后清空绘制缓冲，所以必须在同一个任务里先重绘再取像素
@@ -22,12 +28,19 @@ export async function saveImage() {
     canvas.width = gl.width;
     canvas.height = gl.height;
     const ctx = canvas.getContext('2d');
+    if (!ctx) {
+        if (saveWindow && !saveWindow.closed) saveWindow.close();
+        return false;
+    }
 
     ctx.drawImage(gl, 0, 0);
     drawTitle(ctx, canvas.width, canvas.height);
 
     const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
-    if (!blob) return false;
+    if (!blob) {
+        if (saveWindow && !saveWindow.closed) saveWindow.close();
+        return false;
+    }
 
     const url = URL.createObjectURL(blob);
     const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
@@ -36,13 +49,22 @@ export async function saveImage() {
     // 不能用 `'download' in link` 做特性检测 —— 这个属性在所有浏览器上都存在，
     // 包括那些会直接忽略它的 iOS Safari，所以分支永远走不到 else。
     // 只能认平台：iOS 上直接开新标签，让用户长按保存。
-    const opened = isIOS() ? window.open(url, '_blank') : clickDownload(url, filename);
+    let opened = true;
+    if (isIOS()) {
+        if (!saveWindow || saveWindow.closed) {
+            opened = false;
+        } else {
+            saveWindow.location.replace(url);
+        }
+    } else {
+        clickDownload(url, filename);
+    }
 
-    // 给浏览器一点时间读完 blob 再释放
-    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    // Give the browser time to consume the blob before releasing its URL.
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
 
-    // 弹窗被拦截时如实返回 false，不然界面会显示「已保存」但其实什么也没发生
-    return Boolean(opened);
+    if (!opened && saveWindow && !saveWindow.closed) saveWindow.close();
+    return opened;
 }
 
 function clickDownload(url, filename) {

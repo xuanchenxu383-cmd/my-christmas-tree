@@ -3,7 +3,7 @@
  */
 import { STATE } from './config.js';
 import { handleImageUpload } from './photos.js';
-import { saveImage } from './capture.js';
+import { openSaveWindow, saveImage } from './capture.js';
 import { isDemoMode } from './demo.js';
 
 const SEEN_KEY = 'grand-luxury-tree:onboarded';
@@ -59,10 +59,14 @@ async function onSave(e) {
     btn.disabled = true;
     btn.textContent = 'Saving…';
 
+    // Open a blank tab before awaiting canvas.toBlob; iOS Safari requires
+    // popup creation to happen directly in the trusted click event.
+    const saveWindow = openSaveWindow();
     try {
-        const ok = await saveImage();
+        const ok = await saveImage(saveWindow);
         btn.textContent = ok ? 'Saved' : 'Failed';
     } catch (err) {
+        if (saveWindow && !saveWindow.closed) saveWindow.close();
         console.error('[tree] 保存图片失败', err);
         btn.textContent = 'Failed';
     }

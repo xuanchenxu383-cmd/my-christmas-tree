@@ -34,11 +34,23 @@ export async function initGestures() {
 
     try {
         const vision = await FilesetResolver.forVisionTasks(WASM_PATH);
-        handLandmarker = await HandLandmarker.createFromOptions(vision, {
+        const options = {
             baseOptions: { modelAssetPath: MODEL_PATH, delegate: 'GPU' },
             runningMode: 'VIDEO',
             numHands: 1,
-        });
+        };
+
+        // GPU delegate is not available on every browser/device. Retry on CPU
+        // before disabling hand control entirely.
+        try {
+            handLandmarker = await HandLandmarker.createFromOptions(vision, options);
+        } catch (gpuError) {
+            console.warn('[tree] GPU 委托不可用，改用 CPU', gpuError);
+            handLandmarker = await HandLandmarker.createFromOptions(vision, {
+                ...options,
+                baseOptions: { modelAssetPath: MODEL_PATH, delegate: 'CPU' },
+            });
+        }
     } catch (err) {
         console.warn('[tree] 手势模型加载失败，仅鼠标模式可用', err);
         disableWebcamUI('手势模型加载失败 · 鼠标仍可操作');
