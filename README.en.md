@@ -88,7 +88,7 @@ Copy `images/manifest.example.json` as a starting point. If the file doesn't exi
 
 ```bash
 git clone https://github.com/xuanchenxu383-cmd/my-christmas-tree.git
-cd gesture-Christmas_tree-3d_with_photo
+cd my-christmas-tree
 
 python3 -m http.server 8000   # or: npx http-server .
 ```
